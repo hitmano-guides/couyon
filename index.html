@@ -83,11 +83,23 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;
 .tapis .carte .centre{inset:2cqw 1.9cqw} .tapis .carte .gros{font-size:4.3cqw} .tapis .carte .gros.as{font-size:5.4cqw}
 .tapis .carte .figure .lettre{font-size:3.2cqw} .tapis .carte .figure .titre{font-size:.85cqw} .tapis .carte .figure .ec{font-size:1.5cqw}
 /* dos des cartes : image ChatGPT « dos Xperium » du 12/12/2026, utilisée telle quelle */
-.carte.dos{background:url("images/dos-xperium.png") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 4px 7px rgba(0,0,0,.45))}
+.carte.dos{background:url("images/dos-xperium.png") center/contain no-repeat,linear-gradient(160deg,#2456b0,#0e2b68) center/80% 80% no-repeat;   /* dessous : un dos bleu de secours tant que l'image n'est pas arrivée (caché par l'image ensuite) */
+  box-shadow:none;filter:drop-shadow(0 4px 7px rgba(0,0,0,.45))}
+body.dos-ok .carte.dos{background:url("images/dos-xperium.png") center/contain no-repeat}
 .tapis .p-ouest .carte.dos,.tapis .p-est .carte.dos,.tapis .p-nord .carte.dos{width:5cqw;height:7.3cqw}
 
 /* faces en image (ChatGPT, utilisées telles quelles) */
 .carte.img{background:transparent center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+/* carte de secours (demande de Solo du 13/12/2026 : « des fois, il manque une carte ») : tant que l'image de la carte n'est pas
+   encore arrivée (téléphone, réseau lent) ou que le téléphone l'a retirée de sa mémoire, on voit une carte dessinée (valeur + couleur)
+   au lieu d'un trou. L'image est peinte par-dessus (::after) ; dès qu'elle est chargée, la carte de secours est retirée et la carte
+   est dessinée exactement comme avant. */
+.carte.img:has(> .repli){background-size:0 0}
+.carte.img:has(> .repli)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background-image:inherit;background-position:center;background-size:contain;background-repeat:no-repeat}
+.carte.img .repli{position:absolute;inset:6% 11%;border-radius:10%/7%;background:linear-gradient(160deg,#fffdf6,var(--creme) 60%,#efe5cf);box-shadow:0 0 0 1px rgba(60,40,20,.25);
+  display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:800;line-height:1;font-size:46px}
+.carte.img .repli b{position:absolute;left:9%;top:6%;font-size:.4em;text-align:center}
+.tapis .carte.img .repli{font-size:4.3cqw}
 .carte.img.jouable:hover{box-shadow:none;filter:drop-shadow(0 0 7px rgba(232,207,143,.95)) drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 .pli .carte.img.gagne{box-shadow:none;filter:drop-shadow(0 0 10px rgba(232,207,143,.95))}
 /*FACES*/
@@ -338,7 +350,8 @@ body.reglages-ouverts .rvoile{display:flex}
    Ces éléments n'existent pas à l'écran sur ordinateur : */
 .b-plein,.b-volet,.mini-score,.volet-x,.volet-fond,.tourne{display:none}
 @media (max-width:900px), (max-height:560px){
-  html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+  /* on peut glisser (panneau, règles), mais pas zoomer par mégarde (double toucher ou deux doigts) : le jeu resterait coincé zoomé */
+  html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
   .salle{grid-template-columns:1fr;gap:0;height:100vh;height:100dvh;
     padding:max(2px,env(safe-area-inset-top)) max(2px,env(safe-area-inset-right)) max(2px,env(safe-area-inset-bottom)) max(2px,env(safe-area-inset-left))}
   .table{padding:4px;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,230,190,.25)}
@@ -357,7 +370,7 @@ body.reglages-ouverts .rvoile{display:flex}
   .message{font-size:15.5px;line-height:1.2;top:20.5%;width:58%}
   .talon .astuce{font-size:11px;top:calc(100% + 3px)} .talon .lib{font-size:11.5px;top:calc(100% + 2px)}
   .talon .paquet .nb{font-size:10.5px;padding-bottom:3px}
-  .atout .lib{font-size:9.5px;margin-top:4px;letter-spacing:.2em} .atout .tours{font-size:11px}
+  .atout .lib{font-size:10.5px;margin-top:4px;letter-spacing:.18em} .atout .tours{font-size:11px}
   /* cadre « Tu y vas ? » / « Couper le jeu » : au milieu du tapis (libre à ce moment-là), gros boutons */
   .annonce{left:38.5%;top:23.5%;bottom:auto;width:33cqw;padding:8px 10px 10px;z-index:7;box-shadow:0 10px 26px rgba(0,0,0,.65),0 0 0 1px rgba(201,164,92,.35)}
   #annonce h3{font-size:14.5px}
@@ -393,6 +406,15 @@ body.reglages-ouverts .rvoile{display:flex}
   .reglages .noms{gap:6px 8px;padding-top:6px} .reglages .noms span{font-size:15px}
   .reglages .noms input,.reglages .noms select{height:auto;min-height:32px;font-size:16px;padding:2px 6px}
   .boutons-cote .petit{flex:1 1 40%;min-height:42px;font-size:14px;padding:8px 6px}
+  /* panneau ☰ : les boutons (Nouvelle partie, Réglages…) tout en haut, sans devoir faire défiler */
+  .cote .volet-x{order:-2} .cote .boutons-cote{order:-1;margin-top:-4px}
+  /* les cartes retournées descendent un peu : la bulle « Je passe » du joueur de gauche ne les cache plus */
+  .tapis:not(.j2) .talon{top:calc(49% - 6.5cqw)}
+  .p-ouest .bulle,.p-est .bulle{top:calc(100% + 23px)}
+  /* à 2 : « Clique pour retourner » au-dessus du paquet, plus sur « la retourne » */
+  .talon .astuce{top:auto;bottom:calc(100% + 5px)}
+  /* paquet vide (6 cartes à 4) : « les 2 cartes de … » part vers la gauche, plus sous le cadre « Tu y vas ? » */
+  .talon.vide .lib{left:auto;right:0}
   /* fenêtre des réglages : tient dans l'écran, le milieu défile, le bouton Lancer reste toujours visible */
   .rvoile{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
   .rfenetre{width:min(760px,100%);border-radius:14px}
@@ -709,7 +731,9 @@ function membres(e){ return R.n===4 ? (e===0 ? nomJ(0)+' & '+nomJ(2) : nomJ(1)+'
 // ---- dessin des cartes ----
 const FACES = {'10♦':'f-10-carreau','10♥':'f-10-coeur','10♠':'f-10-pique','10♣':'f-10-trefle','9♦':'f-9-carreau','9♥':'f-9-coeur','9♠':'f-9-pique','9♣':'f-9-trefle','A♦':'f-A-carreau','A♥':'f-A-coeur','A♠':'f-A-pique','A♣':'f-A-trefle','D♦':'f-D-carreau','D♥':'f-D-coeur','D♠':'f-D-pique','D♣':'f-D-trefle','R♦':'f-R-carreau','R♥':'f-R-coeur','R♠':'f-R-pique','R♣':'f-R-trefle','V♦':'f-V-carreau','V♥':'f-V-coeur','V♠':'f-V-pique','V♣':'f-V-trefle'};
 function htmlCarte(c, cls=''){
-  if(FACES[c.r+c.s]) return `<div class="carte img ${FACES[c.r+c.s]} ${cls}" data-id="${c.r}${c.s}" title="${nomCarte(c)}"></div>`;
+  const f = FACES[c.r+c.s];
+  if(f){ const ok = imageCarte(f);
+    return `<div class="carte img ${f} ${(c.s==='♥'||c.s==='♦')?'rouge':'noire'} ${cls}" data-id="${c.r}${c.s}" title="${nomCarte(c)}">${ok?'':`<span class="repli"><b>${c.r}<br>${c.s}</b>${c.s}</span>`}</div>`; }
   const rouge = (c.s==='♥'||c.s==='♦') ? 'rouge':'noire';
   const fig = ['V','D','R'].includes(c.r);
   const r = c.r==='10' ? '10' : c.r;
@@ -721,10 +745,32 @@ function htmlCarte(c, cls=''){
     <div class="coin b">${r}<small>${c.s}</small></div></div>`;
 }
 const dos = '<div class="carte dos"></div>';
+// les images des cartes sont chargées dès l'ouverture du jeu (pendant la fenêtre des réglages), pour qu'elles soient prêtes à la donne
+const URL_IMG = {}, IMG_SUIVIE = {}, IMG_OK = new Set();
+function urlsCartes(){   // l'adresse de chaque image, lue dans la feuille de style (faite par mettre-les-cartes.js)
+  if(URL_IMG.dos) return; const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  const cles = ['dos'].concat(Object.values(FACES));
+  cles.forEach(k=>{ const e = document.createElement('div'); e.className = k==='dos' ? 'carte dos' : 'carte img '+k; d.appendChild(e); });
+  document.body.appendChild(d);
+  [...d.children].forEach((el,i)=>{ URL_IMG[cles[i]] = (getComputedStyle(el).backgroundImage.match(/url\("?(.*?)"?\)/)||[])[1] || ''; });
+  d.remove(); }
+function suivreImage(k, basse){   // charge l'image k ; quand elle est là, la carte de secours disparaît (rendu exactement comme avant)
+  urlsCartes(); if(IMG_SUIVIE[k] || !URL_IMG[k]) return IMG_SUIVIE[k];
+  const im = new Image(); im.decoding = 'async'; if(basse) im.fetchPriority = 'low';
+  im.addEventListener('load', ()=>{ (im.decode ? im.decode() : Promise.resolve()).catch(()=>{}).then(()=>{ IMG_OK.add(k);
+    if(k==='dos') document.body.classList.add('dos-ok'); else document.querySelectorAll('.'+k+' > .repli').forEach(e=>e.remove()); }); });
+  im.src = URL_IMG[k]; IMG_SUIVIE[k] = im; return im; }
+function imageCarte(f){ if(IMG_OK.has(f)) return true; suivreImage(f); return false; }
+// préchargement : d'abord le dos, puis les faces une par une, en priorité basse (les images de la donne en cours passent avant)
+function prechargerCartes(){ urlsCartes(); const cles = ['dos'].concat(Object.values(FACES)); let i = 0;
+  const suivante = ()=>{ if(i>=cles.length) return; const k = cles[i++]; const im = suivreImage(k, k!=='dos');
+    if(!im || im.complete) setTimeout(suivante, 0); else { const s = ()=>setTimeout(suivante, 0); im.addEventListener('load', s); im.addEventListener('error', s); } };
+  suivante(); }
 
 function dessiner(){
   const pl = places();
   ['s','o','n','e'].forEach(k=>{ $('place-'+k).style.display = pl.includes(k)?'flex':'none'; });
+  $('tapis').classList.toggle('j2', R.n===2);
   pl.forEach((k,p)=>{
     $('nom-'+k).textContent = nomJ(p);
     const jd = $('jet-'+k), mele = !!(G && p===G.donneur);
@@ -950,6 +996,7 @@ async function nouvellePartie(opts){
   const tn = !!(opts && opts.tournoi);   // match de tournoi : on prend les réglages du tournoi
   if(tn){ $('r-joueurs').value = T.n; $('r-cartes').value = T.cartes; } else quitterMatchTournoi();
   $('annonce').style.display='none'; $('btn-passe').style.display='';
+  $('pli').innerHTML=''; msg('');   // les cartes du pli de la partie arrêtée ne restent pas sur la table
   if(typeof voirNoms==='function') voirNoms();
   R.n = +$('r-joueurs').value; R.lignes0 = tn ? T.lignes : +$('r-lignes').value; R.cartes = +$('r-cartes').value; R.niv = Object.assign({}, NIV_J); R.niveau = nivMelange() ? 'inter' : NIV_J.face; $('tapis').classList.toggle('c6', R.cartes===6); R.autres = true;   // règle du blog : quand on perd, les autres barrent aussi
   G = { traits:[R.lignes0,R.lignes0], barres:[0,0], donneur: Math.floor(Math.random()*R.n), mains:[], pli:[], fin:false, num:0, tournoi:tn };
@@ -958,21 +1005,25 @@ async function nouvellePartie(opts){
   journal(tx('jNouvelle',{n:R.n, l:R.lignes0}));
   if(!tn && nivMelange()) journal('<small>'+tx('jNiveaux',{l: (R.n===4 ? [2,1,3] : [1]).map(p=>esc(nomJ(p))+' '+nivNom(R.niv[cleJ(p)])).join(' · ')})+'</small>');   // niveaux différents : on le dit, discrètement
   const id = ++partieId;
-  while(!G.fin && id===partieId){ await uneDonne(id); }
+  try{ while(!G.fin && id===partieId){ await uneDonne(id); } }
+  catch(e){ if(e!==ARRET) throw e; }   // partie arrêtée pendant une attente : on s'arrête là, sans rien toucher
 }
-let partieId = 0;
+let partieId = 0; const ARRET = {arret:true};
 
 async function uneDonne(id){
+  // chaque attente vérifie que la partie n'a pas été arrêtée (Nouvelle partie, Lancer depuis les réglages) : une donne arrêtée
+  // ne joue plus jamais dans la nouvelle partie (avant : l'ordinateur pouvait y prendre une carte, d'où une carte qui manque)
+  const att = async ms => { await attendre(ms); if(id!==partieId) throw ARRET; };
   G.num++; G.pli=[]; G.preneur=null; G.atout=null; G.retourne=null; G.retournes=0; G.retournees=[]; G.joues=[]; G.cote=[]; G.reste=0; G.montrerPaquet=false; G.attentePaquet=false; G.tour=null;
   places().forEach((k,p)=>bulle(p,''));
   let paquet = melanger(COUL.flatMap(s=>RANGS.map(r=>({r,s}))));
   G.mains = Array.from({length:R.n},()=>[]);
-  msg(dit(G.donneur,'mele')); dessiner(); await attendre(900);
+  msg(dit(G.donneur,'mele')); dessiner(); await att(900);
   // celui à droite de celui qui mêle coupe le jeu en deux
   const coupeur = (G.donneur+R.n-1)%R.n;
   if(id!==partieId) return;   // partie arrêtée (nouvelle partie ou tournoi) pendant l'attente
   if(coupeur===0 && !AUTO) await demanderCoupe();
-  else { msg(dit(coupeur,'coupe')); await attendre(800); }
+  else { msg(dit(coupeur,'coupe')); await att(800); }
   const cp = 4 + Math.floor(Math.random()*17); paquet = paquet.slice(cp).concat(paquet.slice(0,cp));
   journal(tx('jDonne',{n:G.num, d:nomJ(G.donneur), c:nomJ(coupeur)}));
   if(id!==partieId) return;
@@ -981,34 +1032,35 @@ async function uneDonne(id){
   G.cote = R.n===4 ? G.mains[G.donneur].splice(R.cartes-2,2) : [];   // à 4 : on retourne les 2 dernières cartes de celui qui mêle
   G.mains[0].sort((a,b)=>COUL.indexOf(a.s)-COUL.indexOf(b.s)||RANGS.indexOf(a.r)-RANGS.indexOf(b.r));
   G.montrerPaquet=true; G.reste=paquet.length;
-  msg(dit(G.donneur,'donne')); dessiner(); await attendre(800);
+  msg(dit(G.donneur,'donne')); dessiner(); await att(800);
   const maxRet = R.n===4 ? 2 : 3;
   while(G.retournes<maxRet){
     if(R.n===2 && !AUTO){ msg(tx('cliquePaquet')); await cliquerPaquet(); if(id!==partieId) return; }
     G.retourne = R.n===4 ? G.cote[G.retournes] : paquet.shift(); G.retournes++;
     G.atout = G.retourne.s; G.retournees.push(G.retourne); G.reste = paquet.length;
     journal(tx('jRetourne',{n:G.num, carte:nomCarte(G.retourne), k:G.retournes}));
-    msg(tx('atoutPropose',{c:nomC(G.atout), s:G.atout})); dessiner(); await attendre(700);
+    msg(tx('atoutPropose',{c:nomC(G.atout), s:G.atout})); dessiner(); await att(700);
     for(let i=1;i<=R.n;i++){
       if(id!==partieId) return;
       const p=(G.donneur+i)%R.n;
       G.tour=p; dessiner();
       let va;
       if(p===0 && !AUTO) va = await demanderSolo();
-      else { await attendre(650); va = choixVa(p); }
+      else { await att(650); va = choixVa(p); }
       bulle(p, tx(va ? 'bulleVa' : 'bullePasse'));
       if(va){ G.preneur=p; break; }
     }
     if(G.preneur!==null) break;
-    await attendre(600); places().forEach((k,p)=>bulle(p,''));
+    await att(600); if(id!==partieId) return; places().forEach((k,p)=>bulle(p,''));
   }
-  if(G.cote.length){ G.mains[G.donneur].push(...G.cote); G.cote=[]; G.mains[0].sort((a,b)=>COUL.indexOf(a.s)-COUL.indexOf(b.s)||RANGS.indexOf(a.r)-RANGS.indexOf(b.r)); }   // elles reviennent dans son jeu
+  if(id!==partieId) return;
+  if(G.cote.length){ G.mains[G.donneur].push(...G.cote); G.cote=[]; G.mains[0].sort((a,b)=>COUL.indexOf(a.s)-COUL.indexOf(b.s)||RANGS.indexOf(a.r)-RANGS.indexOf(b.r)); dessiner(); }   // elles reviennent dans son jeu (redessiné tout de suite : pas de carte qui manque)
   if(G.preneur===null){
     journal(tx('jPersonne')); msg(tx('mPersonne'));
-    G.donneur=(G.donneur+1)%R.n; await attendre(1300); return;
+    G.donneur=(G.donneur+1)%R.n; await att(1300); return;
   }
   journal(dit(G.preneur,'jYva',{c:nomC(G.atout), s:G.atout}));
-  msg(dit(G.preneur,'mYva',{c:nomC(G.atout), s:G.atout})); await attendre(900);
+  msg(dit(G.preneur,'mYva',{c:nomC(G.atout), s:G.atout})); await att(900); if(id!==partieId) return;
   places().forEach((k,p)=>bulle(p,''));
   // les 4 plis
   G.gagnees=[[],[]]; dessinerGagnees();
@@ -1021,7 +1073,7 @@ async function uneDonne(id){
       const p=(entame+i)%R.n; G.tour=p;
       let c;
       if(p===0 && !AUTO){ msg(tx('aToiJouer')); c = await choisirCarte(); msg(''); }
-      else { dessiner(); await attendre(700); c = choixJoue(p); }
+      else { dessiner(); await att(700); c = choixJoue(p); }
       if(!jouables(p).includes(c)) throw new Error('carte interdite jouée par '+nomJ(p));
       G.mains[p].splice(G.mains[p].indexOf(c),1); G.pli.push({p,c}); G.joues.push({p,c,dem:coulEff(G.pli[0].c)}); poserPli(); dessiner();
     }
@@ -1030,10 +1082,10 @@ async function uneDonne(id){
     G.gagnees[equipe(g.p)].push(...G.pli.map(x=>x.c)); dessinerGagnees();
     journal(tx('jPli'+plu(pts),{nom:nomJ(g.p), cartes:G.pli.map(x=>x.c.r+x.c.s).join(' '), pts}));
     poserPli(g); msg(dit(g.p,'mPli'+plu(pts),{pts})); G.tour=null; dessiner();
-    await attendre(1400); entame=g.p; $('pli').innerHTML='';
+    await att(1400); if(id!==partieId) return; entame=g.p; $('pli').innerHTML='';
   }
   const txt = compterDonne(ramasse, plis);
-  journal(txt); msg(txt.replace(/<[^>]+>/g,'')); dessiner(); await attendre(2200);
+  journal(txt); msg(txt.replace(/<[^>]+>/g,'')); dessiner(); await att(2200); if(id!==partieId) return;
   for(const e of [0,1]) if(G.traits[e]-G.barres[e]<=0){ G.fin=true; finPartie(e); return; }
   G.donneur=(G.donneur+1)%R.n;
 }
@@ -1598,6 +1650,8 @@ $('et-jamais').onclick = ()=>{ etEcrire('couyon-etoiles-fini', 'jamais'); fermer
 if(ET_TEST) ouvrirEtoiles('partie');
 
 lireReglagesGardes();   // les derniers réglages (pas pendant les tests)
+suivreImage('dos');   // le dos des cartes tout de suite (il sert dès la 1re donne)
+if(document.readyState==='complete') prechargerCartes(); else addEventListener('load', prechargerCartes);
 if(location.hash.includes('j2')) $('r-joueurs').value='2';
 if(location.hash.includes('c6')) $('r-cartes').value='6';
 // au démarrage : test du tournoi, captures, tournoi en cours (retrouvé après F5) ou partie libre
