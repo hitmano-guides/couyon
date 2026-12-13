@@ -1,0 +1,16 @@
+LE COUYON - dossier prêt à mettre en ligne
+
+Ce qu'il y a dans ce dossier :
+- index.html : le jeu (c'est la page d'accueil du site).
+- images : les cartes, le dos des cartes, le tapis et l'image « Tourne ton téléphone ».
+- Couyon - tuto.pdf, Couyon - handleiding.pdf, Couyon - tutorial.pdf : le tuto en français, en néerlandais et en anglais.
+- cle-etoiles.js : la clé de la petite fenêtre « Tu as aimé ? » (les notes de 1 à 5 étoiles).
+
+La clé :
+Ouvre cle-etoiles.js avec le Bloc-notes et remplace COLLE-TA-CLE-ICI par ta clé Web3Forms,
+en gardant les guillemets. Exemple : window.CLE_ETOILES = "ta-cle";
+Tant que la clé n'est pas collée, la fenêtre « Tu as aimé ? » ne s'affiche pas. Le jeu marche quand même.
+Les notes arrivent par e-mail, sans nom ni adresse du joueur.
+
+Pour refaire ce dossier après une modification du jeu : node preparer-publication.js
+(ta clé dans cle-etoiles.js est gardée).
